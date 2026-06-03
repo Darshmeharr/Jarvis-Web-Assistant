@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS AI Assistant</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    background:#0d1117;
+    color:white;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+.container{
+    text-align:center;
+}
+
+h1{
+    font-size:3rem;
+    margin-bottom:20px;
+}
+
+.circle{
+    width:220px;
+    height:220px;
+    border-radius:50%;
+    border:5px solid cyan;
+    margin:auto;
+    animation:pulse 2s infinite;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:24px;
+    color:cyan;
+}
+
+@keyframes pulse{
+    0%{
+        box-shadow:0 0 10px cyan;
+    }
+    50%{
+        box-shadow:0 0 40px cyan;
+    }
+    100%{
+        box-shadow:0 0 10px cyan;
+    }
+}
+
+button{
+    margin-top:30px;
+    padding:12px 25px;
+    font-size:18px;
+    background:cyan;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+#output{
+    margin-top:20px;
+    font-size:20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>JARVIS</h1>
+
+    <div class="circle" id="status">
+        Stand By
+    </div>
+
+    <button onclick="startListening()">
+        Start Listening
+    </button>
+
+    <div id="output"></div>
+</div>
+
+<script>
+
+const statusBox = document.getElementById("status");
+const output = document.getElementById("output");
+
+function speak(text){
+    const speech = new SpeechSynthesisUtterance(text);
+    speech.rate = 1;
+    speech.pitch = 1;
+    speech.volume = 1;
+    window.speechSynthesis.speak(speech);
+}
+
+function startListening(){
+
+    const SpeechRecognition =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
+
+    const recognition = new SpeechRecognition();
+
+    recognition.start();
+
+    statusBox.innerHTML = "Listening...";
+
+    recognition.onresult = function(event){
+
+        const command =
+        event.results[0][0].transcript.toLowerCase();
+
+        output.innerHTML =
+        "You said: " + command;
+
+        takeCommand(command);
+    }
+
+    recognition.onend = function(){
+        statusBox.innerHTML = "Stand By";
+    }
+}
+
+function takeCommand(message){
+
+    if(message.includes("hello")){
+        speak("Hello Darshmehar. How can I help you?");
+    }
+
+    else if(message.includes("open google")){
+        speak("Opening Google");
+        window.open("https://google.com");
+    }
+
+    else if(message.includes("open youtube")){
+        speak("Opening YouTube");
+        window.open("https://youtube.com");
+    }
+
+    else if(message.includes("open github")){
+        speak("Opening GitHub");
+        window.open("https://github.com");
+    }
+
+    else if(message.includes("time")){
+        let time = new Date().toLocaleTimeString();
+        speak("The time is " + time);
+    }
+
+    else if(message.includes("date")){
+        let date = new Date().toDateString();
+        speak("Today's date is " + date);
+    }
+
+    else if(message.includes("who are you")){
+        speak("I am Jarvis, your AI assistant.");
+    }
+
+    else{
+        speak("Sorry, I did not understand that command.");
+    }
+}
+
+speak("Jarvis system online.");
+
+</script>
+
+</body>
+</html>
